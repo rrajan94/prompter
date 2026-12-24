@@ -143,3 +143,7 @@ The code is in `Sources/NotchPrompter`:
 | `SettingsView.swift`, `Settings.swift` | The settings window and saved settings |
 | `AppDelegate.swift` | App startup, windows and menus |
 | `SelfTest.swift` | The checks behind `make test` |
+
+## License
+
+[MIT](LICENSE)
