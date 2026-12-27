@@ -32,12 +32,14 @@ You need macOS 14 or later. You do not need the full Xcode app.
    make run
    ```
 
+   If the build says `plugin for module 'SwiftUIMacros' not found`, your Command Line Tools have the macOS 27 SDK without a plugin that SwiftUI needs. `make` avoids this by using an older installed SDK. If you don't have one, install the Command Line Tools for Xcode 26 from [Apple's downloads page](https://developer.apple.com/download/all/).
+
 The editor opens on first launch with a sample script. After that, look for the small rectangle icon in the menu bar. There is no Dock icon.
 
-To start the app without the terminal, copy it to Applications and open it from Spotlight:
+To start the app without the terminal, install it in Applications. Then open it by double-clicking it there, or from Spotlight:
 
 ```bash
-cp -R build/NotchPrompter.app /Applications/
+make install
 ```
 
 ## Present with it
@@ -123,9 +125,11 @@ Scripts are stored in `~/Library/Application Support/NotchPrompter/scripts.json`
 | Command | What it does |
 | --- | --- |
 | `make run` | Builds the app, quits any running copy and launches the new one |
+| `make install` | Builds the app, puts it in Applications and launches it |
 | `make build` | Builds `build/NotchPrompter.app` |
 | `make test` | Builds the app and runs its self-test |
 | `make stop` | Quits the app |
+| `make icon` | Redraws the app icon from `Resources/make-icon.swift` |
 | `make clean` | Deletes the build output |
 
 The self-test takes about 10 seconds and briefly shows panels and windows on your screen. It uses temporary scripts and settings, so yours are not touched.
