@@ -31,6 +31,7 @@ enum SelfTest {
             try? FileManager.default.removeItem(at: folder)
         }
         if group == nil || group == "library" { parsing(); library(folder) }
+        if group == nil || group == "share" { share() }
         let panelGroups: [(String, (Rig) -> Void)] = [("hover", hover), ("scroll", scroll), ("look", look), ("editor", editor)]
         for (name, test) in panelGroups where group == nil || group == name {
             UserDefaults().removePersistentDomain(forName: suite)
@@ -331,6 +332,32 @@ enum SelfTest {
         check("The whole script is in the notch", r.reader.rendered.blockStarts.count == ScriptRenderer.parse(text).count,
               "\(r.reader.rendered.blockStarts.count) blocks")
         w.orderOut(nil)
+    }
+
+    /// The live mirror needs Screen Recording permission, so this checks the window it draws into.
+    private static func share() {
+        guard let screen = NSScreen.main else { return check("A display was found", false) }
+        let c = CleanScreen()
+        let w = c.open(on: screen)
+        check("Clean Screen has a title and can be captured", w.title == CleanScreen.title && w.sharingType == .readOnly && w.level == .normal)
+        let a = w.frame.width / w.frame.height, b = screen.frame.width / screen.frame.height
+        check("Clean Screen keeps the display's shape", abs(a - b) < 0.01, String(format: "%.3f and %.3f", a, b))
+
+        let surface = IOSurface(properties: [.width: 64, .height: 64, .bytesPerElement: 4, .pixelFormat: kCVPixelFormatType_32BGRA])!
+        surface.lock(options: [], seed: nil)
+        let pixels = surface.baseAddress.assumingMemoryBound(to: UInt32.self)
+        for i in 0..<(surface.allocationSize / 4) { pixels[i] = 0xFFFF_0000 }
+        surface.unlock(options: [], seed: nil)
+        c.display(surface)
+        spin(0.7)
+        typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+        let capture = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage").map { unsafeBitCast($0, to: Capture.self) }
+        let image = capture?(.null, 1 << 3, UInt32(w.windowNumber), 1 << 0)?.takeRetainedValue()
+        let color = image.flatMap { NSBitmapImageRep(cgImage: $0).colorAt(x: $0.width / 2, y: $0.height / 2)?.usingColorSpace(.sRGB) }
+        check("A frame shows up in a capture of the window, even behind other windows",
+              (color?.redComponent ?? 0) > 0.8 && (color?.greenComponent ?? 1) < 0.3, "\(color.map { "\($0)" } ?? "no image")")
+        w.close()
+        check("Closing the window turns Clean Screen off", !c.isOn)
     }
 
     /// `--snapshot <folder>`: pictures of the panel over a bright test pattern.

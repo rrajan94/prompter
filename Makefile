@@ -40,15 +40,16 @@ install: build stop
 	cp -R $(APP) /Applications/
 	open /Applications/NotchPrompter.app
 
-# Redraws Resources/AppIcon.icns. Only needed after editing make-icon.swift.
+# Redraws Resources/AppIcon.icns and docs/icon.png. Only needed after editing make-icon.swift.
 icon:
 	mkdir -p build
 	swift Resources/make-icon.swift build/AppIcon.iconset
 	iconutil -c icns build/AppIcon.iconset -o Resources/AppIcon.icns
+	cp build/AppIcon.iconset/icon_128x128@2x.png docs/icon.png
 
 # In-process checks. Uses a temporary library and temporary settings, never yours.
 test: build
-	@for g in library hover scroll look editor; do $(BIN) --self-test $$g & p="$$p $$!"; done; \
+	@for g in library share hover scroll look editor; do $(BIN) --self-test $$g & p="$$p $$!"; done; \
 	  r=0; for x in $$p; do wait $$x || r=1; done; exit $$r
 
 clean:

@@ -5,6 +5,7 @@ import SwiftUI
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let settings = Settings()
     private let store = ScriptStore()
+    private let cleanScreen = CleanScreen()
     private lazy var prompter = PrompterController(settings: settings)
     private var hotKeys: HotKeyCenter?
     private var statusItem: NSStatusItem?
@@ -117,6 +118,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add("Pin Open", #selector(togglePin), "l").state = prompter.pinned ? .on : .off
         add(prompter.playing ? "Pause Auto-Scroll" : "Play Auto-Scroll", #selector(togglePlay), "p").isEnabled = prompter.scriptID != nil
         add("Floating Panel", #selector(toggleFloating)).state = settings.floating ? .on : .off
+        add("Clean Screen for Sharing", #selector(toggleCleanScreen)).state = cleanScreen.isOn ? .on : .off
 
         let recent = store.recent.prefix(6)
         if !recent.isEmpty {
@@ -137,6 +139,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func togglePin() { prompter.togglePin() }
     @objc private func togglePlay() { prompter.togglePlay() }
     @objc private func toggleFloating() { settings.floating.toggle() }
+    @objc private func toggleCleanScreen() { cleanScreen.toggle() }
     @objc private func quit() { NSApp.terminate(nil) }
 
     /// Resumes where reading stopped, so a stray click mid-session does not lose the place.

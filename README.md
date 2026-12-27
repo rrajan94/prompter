@@ -1,3 +1,5 @@
+<img src="docs/icon.png" width="128" alt="NotchPrompter app icon">
+
 # NotchPrompter
 
 A teleprompter for macOS that hangs from the MacBook notch. You scroll the script yourself with the trackpad or mouse wheel, and the app you are presenting from keeps keyboard focus.
@@ -7,7 +9,7 @@ A teleprompter for macOS that hangs from the MacBook notch. You scroll the scrip
 It is written in Swift with SwiftUI and AppKit and has no third-party dependencies. On a Mac without a notch, it sits at the top center of the screen.
 
 > [!WARNING]
-> Other people may be able to see the prompter when you share your whole desktop. Share a single window instead, and read [Screen sharing](#screen-sharing) before you present.
+> Other people may be able to see the prompter when you share your whole desktop. Share the [Clean Screen window](#screen-sharing) or a single app window instead.
 
 ## Install
 
@@ -102,9 +104,15 @@ Window managers such as Rectangle and Raycast can use the same keys, and VoiceOv
 
 ## Screen sharing
 
-The panel asks macOS to leave it out of screen capture (`sharingType = .none`), but newer capture tools can ignore that. Developers [report](https://developer.apple.com/forums/thread/792152) that ScreenCaptureKit still captures these windows from macOS 15.4. What your audience sees depends on your versions of macOS and Zoom, and on Zoom's capture mode.
+To show your whole screen without the prompter, share the Clean Screen window:
 
-Share only your slides or browser window if you can. If you have to share the whole desktop, try the options under Screen capture mode in Zoom's advanced screen sharing settings, and check the result from a second device.
+1. Click the menu bar icon and choose Clean Screen for Sharing. The first time, macOS asks for Screen Recording permission. Allow it, then quit and reopen NotchPrompter.
+2. In Zoom, Meet or Teams, choose to share a **window**, not the entire screen, and pick "Clean Screen (share this window)".
+3. Present as usual. The window sits behind your other windows and mirrors the display you opened the menu on, without any NotchPrompter window. Don't minimize it.
+
+Choose the menu item again to stop. After you rebuild the app, macOS may ask for the permission again.
+
+If you share the entire screen directly, the prompter may be visible. The panel asks macOS to leave it out (`sharingType = .none`), but developers [report](https://developer.apple.com/forums/thread/792152) that ScreenCaptureKit ignores this from macOS 15.4, and there is no public API that prevents it.
 
 ## Before your session
 
@@ -118,7 +126,7 @@ Repeat the screen sharing test after you update macOS or Zoom.
 
 ## Your data
 
-Scripts are stored in `~/Library/Application Support/NotchPrompter/scripts.json`. Settings and reading positions are in macOS preferences under `local.notchprompter`. The app makes no network connections.
+Scripts are stored in `~/Library/Application Support/NotchPrompter/scripts.json`. Settings and reading positions are in macOS preferences under `local.notchprompter`. The app makes no network connections. Clean Screen shows your screen in a window and doesn't record or save it.
 
 ## Development
 
@@ -143,6 +151,7 @@ The code is in `Sources/NotchPrompter`:
 | `ReaderView.swift` | The scrolling text view |
 | `ScriptRenderer.swift` | Parsing and styling of paragraphs, cues and headers |
 | `EditorView.swift`, `ScriptStore.swift` | The editor window and the saved script library |
+| `CleanScreen.swift` | The shareable mirror of the screen without the prompter |
 | `HotKeys.swift` | Global hotkeys |
 | `SettingsView.swift`, `Settings.swift` | The settings window and saved settings |
 | `AppDelegate.swift` | App startup, windows and menus |
